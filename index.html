@@ -6,9 +6,9 @@
 <title>Coffee 咖啡手帳</title>
 <meta name="description" content="教沖咖啡、認識豆嘅來源同風味、記錄個人口味嘅 PWA">
 <meta name="theme-color" content="#f6eddc">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v2.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -248,6 +248,60 @@ nav#tabs button .ic svg{width:23px;height:23px;display:block}
 nav#tabs button.on{color:var(--ink);font-weight:900;background:linear-gradient(160deg,var(--gold),var(--caramel))}
 #installBtn{display:none;flex:none;background:var(--terra);color:#fff7ea}
 
+
+/* ===== polish pass: editorial rhythm & balance ===== */
+main{max-width:780px;padding:20px 16px 34px}
+header{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.hero{border-radius:10px;padding:20px 22px 24px;margin-bottom:24px;
+  box-shadow:8px 8px 0 var(--ink)}
+.hero::after{content:"";position:absolute;left:22px;right:22px;bottom:10px;
+  border-top:1px solid currentColor;opacity:.28;pointer-events:none}
+.hero svg.art{margin:0 2px 6px;filter:drop-shadow(4px 5px 0 rgba(38,22,13,.16))}
+.hero .kicker{display:flex;align-items:center;gap:12px;margin:8px 0 12px}
+.hero .kicker::after{content:"";flex:1;min-width:24px;border-top:2px solid currentColor;opacity:.55}
+.hero h2{letter-spacing:.015em;text-wrap:balance}
+.hero h2 .en{margin-top:9px}
+.hero p{margin-top:16px;padding-left:14px;border-left:3px solid currentColor;max-width:30em}
+.hero .issue{background:rgba(255,250,240,.16);backdrop-filter:blur(3px)}
+.card{border-radius:10px;padding:24px 20px;margin-bottom:22px;box-shadow:7px 7px 0 rgba(38,22,13,.88)}
+.card h2{letter-spacing:.01em;margin-bottom:16px;padding-bottom:12px}
+.card h3{margin-top:22px}
+button,.btn{min-height:44px}
+.chips{gap:10px;margin:14px 0}
+#methodChips{gap:12px}
+#methodChips button{min-height:82px;padding:16px 15px 14px}
+#originGrid .item{padding:24px 17px 17px}
+.item{border-radius:9px}
+input,select,textarea{min-height:48px;border-radius:8px}
+label{margin-top:16px}
+.row{gap:12px}
+#timerFace{font-size:clamp(68px,19vw,96px)}
+.stat div{padding:15px 8px}
+nav#tabs{max-width:640px;margin:0 auto;border-radius:22px;padding:8px}
+nav#tabs button{min-height:56px;border-radius:16px}
+@media(max-width:430px){
+  main{padding:16px 13px 30px}
+  .hero{padding:17px 18px 22px;box-shadow:6px 6px 0 var(--ink)}
+  .hero::after{left:18px;right:18px}
+  .card{padding:21px 16px;box-shadow:5px 5px 0 rgba(38,22,13,.88)}
+  .card h2{font-size:28px}
+  #methodChips button{font-size:18px;min-height:78px}
+}
+@media(hover:hover){
+  button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  nav#tabs button:hover{transform:none;box-shadow:none;color:var(--paper)}
+  nav#tabs button.on:hover{color:var(--ink)}
+  #noticeToggle:hover,#noticeClose:hover{transform:none;box-shadow:none}
+}
+/* update toast */
+#updateToast{position:fixed;left:50%;transform:translate(-50%,16px);z-index:60;
+  bottom:calc(96px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 28px);
+  background:var(--ink);color:var(--paper);border:2px solid var(--ink);border-radius:999px;
+  padding:12px 20px;font-size:14.5px;font-weight:800;box-shadow:0 12px 30px rgba(38,22,13,.4);
+  opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease)}
+#updateToast.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#updateToast b{color:var(--gold)}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
@@ -477,6 +531,7 @@ nav#tabs button.on{color:var(--ink);font-weight:900;background:linear-gradient(1
   <div class="card"><h2>口味統計</h2><div id="stats"></div></div>
 </section>
 </main>
+<button id="updateToast" type="button" hidden>有新版本，<b>撳此更新</b></button>
 
 <nav id="tabs">
   <button data-page="brew" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h13v5a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5z"/><path d="M17 11h1.6a2.9 2.9 0 0 1 0 5.8H17"/><path d="M7.5 3.5c0 1.4-1.2 1.6-1.2 3M11.5 3.5c0 1.4-1.2 1.6-1.2 3"/></svg></span>沖煮</button>
@@ -729,7 +784,43 @@ $("installBtn").onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.promp
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 if(isIOS&&!standalone)$("iosHint").style.display="block";
-if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
+if("serviceWorker" in navigator){
+  const hadController=!!navigator.serviceWorker.controller;
+  let updateShown=false;
+  const showUpdate=()=>{
+    if(updateShown)return;updateShown=true;
+    const t=$("updateToast");t.hidden=false;
+    requestAnimationFrame(()=>t.classList.add("show"));
+    t.onclick=()=>{t.disabled=true;t.textContent="更新緊…";location.reload();};
+  };
+  if(hadController)navigator.serviceWorker.addEventListener("controllerchange",showUpdate);
+  const check=reg=>{if(reg)reg.update().catch(()=>{});};
+  window.addEventListener("load",async()=>{
+    try{
+      const reg=await navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});
+      const watch=worker=>{
+        if(!worker)return;
+        worker.addEventListener("statechange",()=>{
+          if(worker.state==="installed"&&navigator.serviceWorker.controller){
+            if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"});
+            showUpdate();
+          }
+        });
+      };
+      if(reg.waiting&&navigator.serviceWorker.controller){
+        reg.waiting.postMessage({type:"SKIP_WAITING"});showUpdate();
+      }
+      watch(reg.installing);
+      reg.addEventListener("updatefound",()=>watch(reg.installing));
+      check(reg);
+      document.addEventListener("visibilitychange",()=>{
+        if(document.visibilityState==="visible")check(reg);
+      });
+      window.addEventListener("online",()=>check(reg));
+      setInterval(()=>check(reg),30*60*1000);
+    }catch(e){}
+  });
+}
 </script>
 </body>
 </html>

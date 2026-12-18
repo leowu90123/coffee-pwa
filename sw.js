@@ -1,42 +1,88 @@
-// Coffee 咖啡手帳 service worker: cache app shell for offline use.
-const CACHE = "coffee-pwa-v5";
+// Coffee 咖啡手帳 service worker.
+// HTML/manifest are network-first so a new deploy shows up promptly in the
+// installed (home-screen) app; icons are cache-first; everything falls back
+// to cache when offline.
+const CACHE = "coffee-pwa-v6";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icon-192.png",
-  "./icon-512.png"
+  "./icon-192-v2.png",
+  "./icon-512-v2.png",
+  "./apple-touch-icon-v2.png"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then((cache) => cache.addAll(
+        ASSETS.map((url) => new Request(url, { cache: "reload" }))
+      ))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    if (self.registration.navigationPreload) {
+      try { await self.registration.navigationPreload.enable(); } catch (e) {}
+    }
+    await self.clients.claim();
+  })());
 });
 
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
-      const network = fetch(event.request)
-        .then((res) => {
-          if (res && res.ok && new URL(event.request.url).origin === self.location.origin) {
-            const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      // Cache-first for the app shell, refreshed in the background.
-      return cached || network;
+// Page asks a waiting worker to take over immediately.
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
+async function networkFirst(event) {
+  const cache = await caches.open(CACHE);
+  try {
+    const preload = event.preloadResponse ? await event.preloadResponse : null;
+    const res = preload || await fetch(event.request, { cache: "no-store" });
+    if (res && res.ok) cache.put(event.request, res.clone());
+    return res;
+  } catch (e) {
+    const cached = await cache.match(event.request, { ignoreSearch: true })
+      || await cache.match("./index.html");
+    if (cached) return cached;
+    throw e;
+  }
+}
+
+async function cacheFirst(event) {
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(event.request, { ignoreSearch: true });
+  const network = fetch(event.request)
+    .then((res) => {
+      if (res && res.ok) cache.put(event.request, res.clone());
+      return res;
     })
-  );
+    .catch(() => cached);
+  return cached || network;
+}
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  const isPage = req.mode === "navigate"
+    || url.pathname.endsWith("/")
+    || url.pathname.endsWith(".html");
+  const isManifest = url.pathname.endsWith(".webmanifest");
+  const isIcon = /\.(png|ico|svg|webp)$/i.test(url.pathname);
+
+  if (isPage || isManifest) {
+    event.respondWith(networkFirst(event));
+  } else if (isIcon) {
+    event.respondWith(cacheFirst(event));
+  } else {
+    // Anything else same-origin: stale-while-revalidate.
+    event.respondWith(cacheFirst(event));
+  }
 });
