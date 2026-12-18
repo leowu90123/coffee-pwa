@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coffee 咖啡手帳</title>
+<meta name="description" content="教沖咖啡、認識豆嘅來源同風味、記錄個人口味嘅 PWA">
+<meta name="theme-color" content="#2b1a12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="咖啡手帳">
+<style>
+:root{--bg:#17100c;--panel:#241811;--panel2:#2e2016;--line:#453222;--text:#f3e9dd;--muted:#c9b299;--accent:#d99a55;--accent2:#8a5a33;--good:#8fc97f;--warn:#e5c15c;--bad:#e07a5f;--radius:16px}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:rgba(23,16,12,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;margin:0;flex:1}header h1 small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
+main{max-width:860px;margin:0 auto;padding:14px 14px 24px}
+section.page{display:none}section.page.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0 0 14px}
+.card h2{margin:0 0 8px;font-size:18px}.card h3{margin:14px 0 6px;font-size:15px}
+p,li{line-height:1.55}.muted{color:var(--muted);font-size:13px}
+button,.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-size:14px;cursor:pointer;font-family:inherit}
+button.primary{background:var(--accent);color:#241505;border-color:var(--accent);font-weight:700}
+button.on{background:var(--accent);color:#241505;border-color:var(--accent);font-weight:700}
+button:active{transform:scale(.98)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;background:#17100c;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;font-family:inherit}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.bar{height:8px;background:#17100c;border-radius:99px;overflow:hidden;margin:3px 0 8px}.bar i{display:block;height:100%;background:var(--accent)}
+.tag{display:inline-block;background:#3a2817;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#timerFace{font-size:52px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0}
+ol.steps li{padding:6px 8px;border-radius:8px}ol.steps li.now{background:#3a2817;outline:1px solid var(--accent)}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(23,16,12,.97);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav#tabs button{flex:1;background:none;border:none;border-radius:0;padding:10px 2px 12px;font-size:12px;color:var(--muted)}
+nav#tabs button .ic{display:block;font-size:20px;margin-bottom:2px}
+nav#tabs button.on{color:var(--accent);font-weight:700;background:none}
+.notice{background:#2e2412;border:1px solid #6b5320;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;margin:0 0 14px}
+.stars{color:var(--warn);letter-spacing:2px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--panel2)}
+.item .head{display:flex;gap:8px;align-items:baseline}.item .head b{flex:1;min-width:0;overflow-wrap:anywhere}
+.small{font-size:12px;color:var(--muted)}
+.stat{display:flex;gap:10px;flex-wrap:wrap}.stat div{flex:1;min-width:90px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{font-size:22px;display:block}
+#installBtn{display:none}
+input[type=range]{padding:0}
+.checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{margin:0;display:flex;align-items:center;gap:5px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--text);font-size:13px}
+.checks input{width:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>☕ Coffee 咖啡手帳<small>沖煮教學 · 豆與風味 · 個人口味</small></h1>
+  <button id="installBtn" class="primary">安裝 App</button>
+</header>
+<main>
+<div class="notice" id="iosHint" style="display:none">📱 iPhone／iPad 安裝：撳 Safari 底部「分享」→「加入主畫面」，之後就可以好似 App 咁開，仲可以離線用。</div>
+<div class="notice">🔒 口味手帳同豆倉記錄只存喺呢部裝置嘅瀏覽器（localStorage），唔會上傳，亦唔會跨裝置同步。清除瀏覽器資料前請留意。</div>
+
+<!-- 沖煮 -->
+<section class="page active" id="page-brew">
+  <div class="card">
+    <h2>沖煮教學</h2>
+    <div class="chips" id="methodChips"></div>
+    <h3 id="methodName"></h3>
+    <p class="muted" id="methodDesc"></p>
+    <div class="row">
+      <div><label>粉量（克）</label><input type="number" id="dose" value="15" min="1" max="200"></div>
+      <div><label>粉水比 1 : <span id="ratioVal"></span></label><input type="range" id="ratio" min="8" max="20" step="0.5"></div>
+    </div>
+    <p>需要水量：<b id="waterOut"></b> 克　·　建議水溫：<b id="tempOut"></b>　·　研磨：<b id="grindOut"></b></p>
+    <div id="timerFace">0:00</div>
+    <div class="chips" style="justify-content:center">
+      <button class="primary" id="timerBtn">開始計時</button>
+      <button id="timerReset">重置</button>
+    </div>
+    <ol class="steps" id="steps"></ol>
+  </div>
+  <div class="card">
+    <h2>研磨度指南</h2>
+    <table><tr><th>沖法</th><th>粗幼</th><th>約微米</th><th>質感對照</th></tr><tbody id="grindTable"></tbody></table>
+  </div>
+  <div class="card">
+    <h2>水溫／粉水比換算</h2>
+    <div class="row">
+      <div><label>水溫 °C</label><input type="number" id="tempC" value="92"></div>
+      <div><label>水溫 °F</label><input type="number" id="tempF" value="198"></div>
+    </div>
+    <div class="row">
+      <div><label>沖幾杯</label><input type="number" id="cups" value="2" min="1" max="20"></div>
+      <div><label>每杯水量（克）</label><input type="number" id="cupWater" value="250"></div>
+      <div><label>濃度</label><select id="strength"><option value="17">清淡 1:17</option><option value="15" selected>標準 1:15</option><option value="13">濃郁 1:13</option></select></div>
+    </div>
+    <p id="convOut"></p>
+    <p class="muted">烘焙度水溫建議：淺焙 92–96°C、中焙 90–93°C、深焙 85–90°C（深焙太熱易苦）。</p>
+  </div>
+  <div class="card">
+    <h2>太酸／太苦互動診斷</h2>
+    <label>主要問題</label>
+    <select id="diagTaste"><option value="sour">太酸、尖銳</option><option value="bitter">太苦、乾澀</option><option value="weak">太淡、水感</option><option value="muddy">混濁、唔清晰</option></select>
+    <label>沖煮時間</label>
+    <select id="diagTime"><option value="fast">比建議快好多</option><option value="ok">差唔多</option><option value="slow">比建議慢好多</option></select>
+    <label>研磨粗幼</label>
+    <select id="diagGrind"><option value="coarse">偏粗</option><option value="ok">適中</option><option value="fine">偏幼</option></select>
+    <p><button class="primary" id="diagBtn">俾我調整建議</button></p>
+    <div id="diagOut"></div>
+    <h3>快速對照</h3>
+    <ul>
+      <li><b>太酸</b>多數係萃取不足：磨幼一格、水溫高 2°C、粉水比拉長少少。</li>
+      <li><b>太苦</b>多數係過度萃取：磨粗一格、水溫低 2°C、縮短接觸時間。</li>
+      <li>一次只改一個變數，先知邊樣有效。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 豆與風味 -->
+<section class="page" id="page-beans">
+  <div class="card">
+    <h2>豆與風味</h2>
+    <p class="muted">按想飲嘅口味篩選產地：</p>
+    <div class="chips" id="originFilters"></div>
+    <div class="grid" id="originGrid"></div>
+  </div>
+  <div class="card">
+    <h2>處理方法</h2>
+    <ul>
+      <li><b>水洗</b>：乾淨明亮，酸質清晰，花香柑橘突出。</li>
+      <li><b>日曬</b>：果香濃、甜感高，酒香同熱帶水果感。</li>
+      <li><b>蜜處理</b>：介乎兩者，甜感同醇厚度兼備。</li>
+      <li><b>厭氧發酵</b>：風味強烈獨特，常見酒香、香料感。</li>
+    </ul>
+    <h2>烘焙度</h2>
+    <ul>
+      <li><b>淺焙</b>：保留產地風味，酸質明亮，花果香。</li>
+      <li><b>中焙</b>：酸甜平衡，焦糖堅果感。</li>
+      <li><b>深焙</b>：醇厚濃烈，朱古力煙燻感，酸度低。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 手帳 -->
+<section class="page" id="page-journal">
+  <div class="card">
+    <h2>我的口味手帳</h2>
+    <p class="muted">逐杯記低，記得多會生成你嘅口味畫像。表單會自動帶入上次嘅沖煮參數。</p>
+    <label>豆名</label><input id="tName" placeholder="例如：耶加雪菲 G1">
+    <div class="row">
+      <div><label>產地</label><select id="tOrigin"></select></div>
+      <div><label>沖法</label><select id="tMethod"></select></div>
+    </div>
+    <div class="row">
+      <div><label>評分（1–5 星）</label><select id="tRating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
+      <div><label>烘焙度</label><select id="tRoast"><option>淺焙</option><option>中焙</option><option>深焙</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>粉量（克）</label><input type="number" id="tDose" value="15"></div>
+      <div><label>粉水比 1 :</label><input type="number" id="tRatio" value="15" step="0.5"></div>
+      <div><label>水溫 °C</label><input type="number" id="tTemp" value="92"></div>
+      <div><label>研磨刻度</label><input id="tGrind" placeholder="例如 18"></div>
+    </div>
+    <div id="tSliders"></div>
+    <label>風味標籤</label><div class="checks" id="tTags"></div>
+    <label>筆記</label><textarea id="tNotes" placeholder="今杯有咩特別？下次想點調整？"></textarea>
+    <p><button class="primary" id="tSave">儲存呢杯</button></p>
+  </div>
+  <div class="card"><h2>口味畫像</h2><div id="profile"></div></div>
+  <div class="card"><h2>記錄</h2><div id="tList"></div></div>
+</section>
+
+<!-- 豆倉 -->
+<section class="page" id="page-stock">
+  <div class="card">
+    <h2>豆倉管理</h2>
+    <p class="muted">PWA 版冇豆袋標籤掃描（嗰個功能需要伺服器模型），請手動輸入豆袋資料。</p>
+    <label>豆名</label><input id="bName" placeholder="例如：哥倫比亞 惠蘭">
+    <div class="row">
+      <div><label>產地</label><select id="bOrigin"></select></div>
+      <div><label>烘焙度</label><select id="bRoast"><option>淺焙</option><option>中焙</option><option>深焙</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>烘焙日期</label><input type="date" id="bDate"></div>
+      <div><label>剩餘份量（克）</label><input type="number" id="bGrams" value="250" min="0"></div>
+    </div>
+    <p><button class="primary" id="bAdd">加入豆倉</button></p>
+  </div>
+  <div class="card"><h2>我嘅豆</h2><div id="bList"></div></div>
+</section>
+
+<!-- 探索 -->
+<section class="page" id="page-explore">
+  <div class="card"><h2>為你推薦</h2><div id="recommend"></div></div>
+  <div class="card">
+    <h2>風味輪</h2>
+    <p class="muted">撳一個風味家族，睇邊啲產地最啱：</p>
+    <div class="chips" id="wheelChips"></div>
+    <div id="wheelOut"></div>
+  </div>
+  <div class="card"><h2>每週咖啡挑戰</h2><div id="challenge"></div></div>
+  <div class="card"><h2>口味統計</h2><div id="stats"></div></div>
+</section>
+</main>
+
+<nav id="tabs">
+  <button data-page="brew" class="on"><span class="ic">☕</span>沖煮</button>
+  <button data-page="beans"><span class="ic">🌍</span>豆與風味</button>
+  <button data-page="journal"><span class="ic">📓</span>手帳</button>
+  <button data-page="stock"><span class="ic">🫘</span>豆倉</button>
+  <button data-page="explore"><span class="ic">🧭</span>探索</button>
+</nav>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- data ---------- */
+const METHODS=[
+ {id:"v60",name:"手沖 V60",ratio:15,temp:"90–94°C",grind:"中幼（砂糖）",micron:"600–800",desc:"最能表現花果香同酸質層次，注水節奏係關鍵。",steps:[[0,"悶蒸：注入約 2 倍粉量嘅水，等 30–45 秒"],[45,"第一注：由中心向外打圈注水到一半"],[90,"第二注：補水到目標水量，保持水位穩定"],[150,"等滴完，總時間約 2:30–3:00"]]},
+ {id:"french",name:"法壓壺",ratio:12,temp:"93–96°C",grind:"粗（粗海鹽）",micron:"900–1100",desc:"醇厚濃郁、容錯率高，唔使濾紙。",steps:[[0,"倒入全部熱水，輕輕攪拌"],[60,"蓋上壺蓋，唔好壓"],[240,"慢慢壓下濾網，即刻倒出嚟飲"]]},
+ {id:"aeropress",name:"愛樂壓",ratio:13,temp:"85–92°C",grind:"中幼",micron:"500–700",desc:"快、甜感高、易清洗，旅行都啱。",steps:[[0,"粉加水攪拌 10 秒"],[30,"靜置萃取"],[90,"慢慢壓下，聽到嘶聲即停，總時間約 1:30–2:00"]]},
+ {id:"moka",name:"摩卡壺",ratio:10,temp:"沸水（下壺預熱水）",grind:"幼（幼砂）",micron:"300–450",desc:"濃烈意式風，適合加奶。",steps:[[0,"下壺加熱水至安全閥下，粉槽填平唔好壓"],[60,"中細火加熱，留意出啡"],[180,"出啡變淡、聽到咕嚕聲即離火沖凍下壺"]]},
+ {id:"cold",name:"冷萃",ratio:10,temp:"室溫／冷水",grind:"粗",micron:"900–1200",desc:"低酸順滑，夏天最啱，預先一晚整。",steps:[[0,"粉水混合，確保全部粉濕透"],[60,"入雪櫃冷藏 12–18 小時"],[43200,"過濾後加冰或稀釋飲用"]]},
+ {id:"espresso",name:"意式濃縮",ratio:2,temp:"92–94°C",grind:"極幼（麵粉）",micron:"200–300",desc:"18 克粉出約 36 克液，25–30 秒。",steps:[[0,"佈粉、壓粉，扣上手柄即刻萃取"],[25,"25–30 秒出約 2 倍粉量嘅液體"],[35,"觀察流速：太快磨幼啲，太慢磨粗啲"]]}
+];
+const ORIGINS=[
+ {name:"衣索比亞",area:"耶加雪菲／西達摩",alt:"1,800–2,200m",tags:["花香","柑橘","茶感"],family:"花果香",acid:5,sweet:4,body:2,note:"咖啡發源地，花香同柑橘酸質最標誌性。"},
+ {name:"肯亞",area:"涅里／基里尼亞加",alt:"1,600–2,100m",tags:["黑加侖子","莓果","酒香"],family:"花果香",acid:5,sweet:4,body:3,note:"酸質強勁多汁，黑加侖子同莓果感突出。"},
+ {name:"哥倫比亞",area:"惠蘭／安蒂奧基亞",alt:"1,400–1,900m",tags:["焦糖","紅蘋果","堅果"],family:"堅果可可",acid:3,sweet:5,body:3,note:"酸甜平衡、甜感高，新手最易入口。"},
+ {name:"巴西",area:"喜拉朵／摩吉安納",alt:"800–1,300m",tags:["朱古力","花生","低酸"],family:"醇厚低酸",acid:1,sweet:4,body:5,note:"醇厚低酸，意式拼配嘅骨幹。"},
+ {name:"危地馬拉",area:"安提瓜",alt:"1,500–1,800m",tags:["可可","香料","煙燻"],family:"堅果可可",acid:3,sweet:4,body:4,note:"火山土壤帶可可同香料感，醇厚複雜。"},
+ {name:"哥斯大黎加",area:"塔拉珠",alt:"1,600–2,000m",tags:["蜂蜜","柑橘","乾淨"],family:"花果香",acid:4,sweet:5,body:3,note:"蜜處理出名，甜感高又乾淨。"},
+ {name:"蘇門答臘",area:"曼特寧",alt:"1,100–1,500m",tags:["泥土","香草","濃厚"],family:"醇厚低酸",acid:1,sweet:3,body:5,note:"濕刨法帶泥土香草感，口感最濃厚。"},
+ {name:"巴拿馬",area:"波奎特（藝伎）",alt:"1,600–2,000m",tags:["茉莉","佛手柑","蜜桃"],family:"花果香",acid:4,sweet:5,body:2,note:"藝伎品種故鄉，茉莉花香極致優雅。"},
+ {name:"台灣阿里山",area:"阿里山",alt:"1,000–1,600m",tags:["烏龍茶","桂花","蜜甜"],family:"花果香",acid:3,sweet:5,body:3,note:"茶感同桂花香，蜜甜回甘。"}
+];
+const TAGS=["花香","柑橘","莓果","熱帶水果","焦糖","朱古力","堅果","香料","茶感","酒香","蜂蜜","煙燻"];
+const CHALLENGES=["用同一包豆試兩種沖法，比較邊種啱你","試一個未飲過嘅產地","將水溫降低 3°C 沖一杯，留意酸甜變化","試日曬處理嘅豆","用粉水比 1:17 沖一杯清淡版","盲飲：請朋友沖，估產地","試冷萃，預先一晚整","記錄連續三日同一沖法嘅穩定度","試蜜處理嘅豆","將研磨調幼一格，比較萃取","試深焙豆加奶","用手沖沖一杯俾朋友，寫低佢嘅評價"];
+
+/* ---------- tabs ---------- */
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("active",s.id==="page-"+b.dataset.page));
+  window.scrollTo(0,0);
+});
+
+/* ---------- brew ---------- */
+let curMethod=METHODS[0],timerSec=0,timerInt=null;
+function renderMethods(){
+  $("methodChips").innerHTML=METHODS.map(m=>`<button data-m="${m.id}" class="${m===curMethod?"on":""}">${m.name}</button>`).join("");
+  document.querySelectorAll("#methodChips button").forEach(b=>b.onclick=()=>{curMethod=METHODS.find(m=>m.id===b.dataset.m);$("ratio").value=curMethod.ratio;resetTimer();renderMethods();});
+  $("methodName").textContent=curMethod.name;
+  $("methodDesc").textContent=curMethod.desc;
+  $("tempOut").textContent=curMethod.temp;
+  $("grindOut").textContent=curMethod.grind;
+  $("steps").innerHTML=curMethod.steps.map(s=>`<li data-t="${s[0]}"><b>${fmtTime(s[0])}</b> ${esc(s[1])}</li>`).join("");
+  updateCalc();
+}
+function fmtTime(s){s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return (h?h+":":"")+m+":"+String(ss).padStart(2,"0");}
+function updateCalc(){
+  const dose=parseFloat($("dose").value)||0,ratio=parseFloat($("ratio").value)||15;
+  $("ratioVal").textContent=ratio;
+  $("waterOut").textContent=Math.round(dose*ratio);
+}
+$("dose").oninput=updateCalc;$("ratio").oninput=updateCalc;
+function resetTimer(){clearInterval(timerInt);timerInt=null;timerSec=0;$("timerFace").textContent="0:00";$("timerBtn").textContent="開始計時";document.querySelectorAll("#steps li").forEach(li=>li.classList.remove("now"));}
+$("timerReset").onclick=resetTimer;
+$("timerBtn").onclick=()=>{
+  if(timerInt){clearInterval(timerInt);timerInt=null;$("timerBtn").textContent="繼續";return;}
+  $("timerBtn").textContent="暫停";
+  timerInt=setInterval(()=>{timerSec++;$("timerFace").textContent=fmtTime(timerSec);
+    let now=null;curMethod.steps.forEach(s=>{if(timerSec>=s[0])now=s[0];});
+    document.querySelectorAll("#steps li").forEach(li=>li.classList.toggle("now",+li.dataset.t===now));
+  },1000);
+};
+$("grindTable").innerHTML=METHODS.map(m=>`<tr><td>${m.name}</td><td>${m.grind}</td><td>${m.micron}</td><td>${m.id==="espresso"?"麵粉":m.id==="moka"?"幼砂":m.id==="french"||m.id==="cold"?"粗海鹽":"砂糖"}</td></tr>`).join("");
+
+/* converter */
+function conv(){
+  const cups=parseFloat($("cups").value)||0,cw=parseFloat($("cupWater").value)||0,r=parseFloat($("strength").value)||15;
+  $("convOut").innerHTML=`總水量 <b>${Math.round(cups*cw)} 克</b>，需要咖啡粉約 <b>${Math.round(cups*cw/r)} 克</b>。`;
+}
+["cups","cupWater","strength"].forEach(id=>$(id).oninput=conv);conv();
+$("tempC").oninput=()=>{$("tempF").value=Math.round((parseFloat($("tempC").value)||0)*9/5+32);};
+$("tempF").oninput=()=>{$("tempC").value=Math.round(((parseFloat($("tempF").value)||32)-32)*5/9);};
+
+/* diagnosis */
+$("diagBtn").onclick=()=>{
+  const t=$("diagTaste").value,time=$("diagTime").value,g=$("diagGrind").value;let head="",tips=[];
+  if(t==="sour"){head="萃取不足";tips=["研磨調幼一格（最優先）","水溫提高 2°C","延長接觸時間／注水慢啲"];}
+  else if(t==="bitter"){head="過度萃取";tips=["研磨調粗一格（最優先）","水溫降低 2°C","縮短接觸時間，避免攪拌過多"];}
+  else if(t==="weak"){head="濃度太低";tips=["粉水比收窄（例如 1:15 → 1:13）","加粉量，唔好淨係加水","研磨調幼少少增加萃取"];}
+  else{head="萃取唔均勻／細粉過多";tips=["研磨調粗一格，減少細粉","注水溫柔啲，唔好沖散粉床","檢查濾紙係咪貼服"];}
+  if(time==="fast"&&(t==="sour"||t==="weak"))tips.push("你沖得偏快，同診斷吻合：先磨幼啲拖慢流速。");
+  if(time==="slow"&&t==="bitter")tips.push("你沖得偏慢，同診斷吻合：先磨粗啲加快流速。");
+  if(g==="coarse"&&t==="sour")tips.push("研磨偏粗係主因之一。");
+  if(g==="fine"&&t==="bitter")tips.push("研磨偏幼係主因之一。");
+  $("diagOut").innerHTML=`<p>診斷：<b>${head}</b></p><ol>${tips.map(x=>`<li>${x}</li>`).join("")}</ol><p class="muted">一次只改一樣，沖多杯比較。</p>`;
+};
+
+/* ---------- origins ---------- */
+const FAMILIES=["全部","花果香","堅果可可","醇厚低酸"];let curFamily="全部";
+function bar(label,v){return `<div class="small">${label}</div><div class="bar"><i style="width:${v*20}%"></i></div>`;}
+function renderOrigins(){
+  $("originFilters").innerHTML=FAMILIES.map(f=>`<button data-f="${f}" class="${f===curFamily?"on":""}">${f}</button>`).join("");
+  document.querySelectorAll("#originFilters button").forEach(b=>b.onclick=()=>{curFamily=b.dataset.f;renderOrigins();});
+  const list=ORIGINS.filter(o=>curFamily==="全部"||o.family===curFamily);
+  $("originGrid").innerHTML=list.map(o=>`<div class="item" style="margin:0"><div class="head"><b>${o.name}</b><span class="small">${o.alt}</span></div>
+    <p class="muted">${o.area} · ${o.note}</p>
+    <p>${o.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</p>
+    ${bar("酸質",o.acid)}${bar("甜感",o.sweet)}${bar("醇厚度",o.body)}</div>`).join("");
+}
+
+/* ---------- journal ---------- */
+let tastings=store.get("coffee_tastings",[]);
+const SLIDERS=[["acid","酸"],["sweet","甜"],["bitter","苦"],["body","醇"]];
+$("tOrigin").innerHTML=ORIGINS.map(o=>`<option>${o.name}</option>`).join("")+"<option>其他</option>";
+$("bOrigin").innerHTML=$("tOrigin").innerHTML;
+$("tMethod").innerHTML=METHODS.map(m=>`<option>${m.name}</option>`).join("");
+$("tSliders").innerHTML=SLIDERS.map(s=>`<label>${s[1]}（<span id="v_${s[0]}">3</span>/5）</label><input type="range" id="t_${s[0]}" min="1" max="5" value="3">`).join("");
+SLIDERS.forEach(s=>$("t_"+s[0]).oninput=e=>$("v_"+s[0]).textContent=e.target.value);
+$("tTags").innerHTML=TAGS.map(t=>`<label><input type="checkbox" value="${t}"> ${t}</label>`).join("");
+function carryLast(){
+  const last=tastings[0];if(!last)return;
+  if(last.method)$("tMethod").value=last.method;
+  if(last.roast)$("tRoast").value=last.roast;
+  if(last.dose)$("tDose").value=last.dose;
+  if(last.ratio)$("tRatio").value=last.ratio;
+  if(last.temp)$("tTemp").value=last.temp;
+  if(last.grind)$("tGrind").value=last.grind;
+}
+$("tSave").onclick=()=>{
+  const name=$("tName").value.trim();if(!name){alert("請輸入豆名");return;}
+  const rec={id:Date.now(),date:new Date().toISOString().slice(0,10),name,origin:$("tOrigin").value,method:$("tMethod").value,
+    rating:+$("tRating").value,roast:$("tRoast").value,dose:+$("tDose").value||null,ratio:+$("tRatio").value||null,
+    temp:+$("tTemp").value||null,grind:$("tGrind").value.trim(),notes:$("tNotes").value.trim(),
+    tags:[...document.querySelectorAll("#tTags input:checked")].map(x=>x.value)};
+  SLIDERS.forEach(s=>rec[s[0]]=+$("t_"+s[0]).value);
+  tastings.unshift(rec);store.set("coffee_tastings",tastings);
+  $("tName").value="";$("tNotes").value="";
+  document.querySelectorAll("#tTags input:checked").forEach(x=>x.checked=false);
+  renderJournal();renderExplore();
+};
+function topOf(arr){const m={};arr.forEach(x=>{if(x)m[x]=(m[x]||0)+1;});const e=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return e?e[0]:null;}
+function renderJournal(){
+  if(!tastings.length){
+    $("profile").innerHTML=`<p class="muted">未有記錄。沖第一杯之後記低，呢度會生成你嘅口味畫像。</p>`;
+    $("tList").innerHTML=`<p class="muted">手帳係空白嘅。</p>`;return;
+  }
+  const avg=(tastings.reduce((a,t)=>a+t.rating,0)/tastings.length).toFixed(1);
+  const favTag=topOf(tastings.flatMap(t=>t.tags||[]));
+  const favOrigin=topOf(tastings.filter(t=>t.rating>=4).map(t=>t.origin))||topOf(tastings.map(t=>t.origin));
+  const favMethod=topOf(tastings.map(t=>t.method));
+  const av=k=>(tastings.reduce((a,t)=>a+(t[k]||0),0)/tastings.length).toFixed(1);
+  $("profile").innerHTML=`<div class="stat"><div><b>${tastings.length}</b>杯記錄</div><div><b>${avg}</b>平均星級</div><div><b>${esc(favOrigin||"—")}</b>最愛產地</div></div>
+    <p>你最常記低嘅風味係 <b>${esc(favTag||"—")}</b>，最常用 <b>${esc(favMethod||"—")}</b>。口味傾向：酸 ${av("acid")} · 甜 ${av("sweet")} · 苦 ${av("bitter")} · 醇 ${av("body")}（5 分滿分）。</p>`;
+  $("tList").innerHTML=tastings.map(t=>`<div class="item"><div class="head"><b>${esc(t.name)}</b><span class="stars">${"★".repeat(t.rating)}${"☆".repeat(5-t.rating)}</span></div>
+    <p class="small">${t.date} · ${esc(t.origin)} · ${esc(t.method)} · ${esc(t.roast||"")}${t.dose?` · ${t.dose}g 1:${t.ratio||"-"} ${t.temp||"-"}°C`:""}</p>
+    <p class="small">酸 ${t.acid} · 甜 ${t.sweet} · 苦 ${t.bitter} · 醇 ${t.body}</p>
+    <p>${(t.tags||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</p>
+    ${t.notes?`<p>${esc(t.notes)}</p>`:""}
+    <button data-del="${t.id}">刪除</button></div>`).join("");
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{tastings=tastings.filter(t=>t.id!=b.dataset.del);store.set("coffee_tastings",tastings);renderJournal();renderExplore();});
+}
+
+/* ---------- bean stock ---------- */
+let beans=store.get("coffee_beans",[]);
+$("bDate").value=new Date().toISOString().slice(0,10);
+$("bAdd").onclick=()=>{
+  const name=$("bName").value.trim();if(!name){alert("請輸入豆名");return;}
+  beans.unshift({id:Date.now(),name,origin:$("bOrigin").value,roast:$("bRoast").value,date:$("bDate").value,grams:+$("bGrams").value||0});
+  store.set("coffee_beans",beans);$("bName").value="";renderBeans();
+};
+function beanStatus(b){
+  const days=Math.floor((Date.now()-new Date(b.date+"T00:00:00"))/86400000);
+  let s,c;
+  if(days<5){s="養豆中";c="var(--warn)";}
+  else if(days<=35){s="最佳飲用期";c="var(--good)";}
+  else if(days<=60){s="風味開始衰退";c="var(--warn)";}
+  else{s="已過最佳期，盡快飲完";c="var(--bad)";}
+  return{days,s,c};
+}
+function renderBeans(){
+  if(!beans.length){$("bList").innerHTML=`<p class="muted">豆倉係空嘅，加入你第一包豆啦。</p>`;return;}
+  $("bList").innerHTML=beans.map(b=>{const st=beanStatus(b);return `<div class="item"><div class="head"><b>${esc(b.name)}</b><span style="color:${st.c}">${st.s}</span></div>
+    <p class="small">${esc(b.origin)} · ${esc(b.roast)} · 烘焙 ${esc(b.date)}（${st.days} 日前）· 剩 <b>${b.grams} 克</b>${b.grams<50?' · <span style="color:var(--warn)">低存量，考慮補貨</span>':""}</p>
+    <div class="chips"><button data-brew="${b.id}">沖一杯（扣 15 克）</button><button data-plus="${b.id}">+50 克</button><button data-bdel="${b.id}">刪除</button></div></div>`;}).join("");
+  const save=()=>{store.set("coffee_beans",beans);renderBeans();};
+  document.querySelectorAll("[data-brew]").forEach(x=>x.onclick=()=>{const b=beans.find(y=>y.id==x.dataset.brew);b.grams=Math.max(0,b.grams-15);save();
+    $("tName").value=b.name;$("tOrigin").value=b.origin;$("tRoast").value=b.roast;alert("已扣 15 克，豆名已帶入手帳，沖完記得評分。");});
+  document.querySelectorAll("[data-plus]").forEach(x=>x.onclick=()=>{beans.find(y=>y.id==x.dataset.plus).grams+=50;save();});
+  document.querySelectorAll("[data-bdel]").forEach(x=>x.onclick=()=>{beans=beans.filter(y=>y.id!=x.dataset.bdel);save();});
+}
+
+/* ---------- explore ---------- */
+function renderExplore(){
+  const tried=new Set(tastings.map(t=>t.origin));
+  const favTags={};tastings.filter(t=>t.rating>=4).forEach(t=>(t.tags||[]).forEach(x=>favTags[x]=(favTags[x]||0)+1));
+  const scored=ORIGINS.filter(o=>!tried.has(o.name)).map(o=>({o,score:o.tags.reduce((a,t)=>a+(favTags[t]||0),0)})).sort((a,b)=>b.score-a.score);
+  const triedMethods=new Set(tastings.map(t=>t.method));
+  const newMethod=METHODS.find(m=>!triedMethods.has(m.name));
+  $("recommend").innerHTML=tastings.length
+    ?`<p>按你高分記錄嘅口味，推薦試：</p>${scored.slice(0,3).map(x=>`<div class="item"><b>${x.o.name}</b> <span class="small">${x.o.area}</span><p class="muted">${x.o.note}</p><p>${x.o.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</p></div>`).join("")}
+      ${newMethod?`<p>未試過嘅沖法：<b>${newMethod.name}</b> — ${newMethod.desc}</p>`:""}`
+    :`<p class="muted">記低幾杯之後，呢度會按你嘅口味畫像推薦新產地同沖法。而家可以先由哥倫比亞（平衡易入口）或衣索比亞（花果香）開始。</p>`;
+  const fams=["花果香","堅果可可","醇厚低酸"];
+  $("wheelChips").innerHTML=fams.map(f=>`<button data-w="${f}">${f}</button>`).join("");
+  document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{
+    const list=ORIGINS.filter(o=>o.family===b.dataset.w);
+    const mine=tastings.filter(t=>list.some(o=>o.name===t.origin)).length;
+    $("wheelOut").innerHTML=`<p><b>${b.dataset.w}</b>：${list.map(o=>o.name).join("、")}。你記錄過呢個家族 ${mine} 杯。</p>
+      <p class="muted">${b.dataset.w==="花果香"?"淺焙加手沖最能表現，花香柑橘要趁熱飲頭段。":b.dataset.w==="堅果可可"?"中焙最平衡，配奶都好飲。":"深焙低酸醇厚，法壓壺或摩卡壺最啱。"}</p>`;
+  });
+  const week=Math.floor(Date.now()/(7*86400000));
+  const ch=CHALLENGES[week%CHALLENGES.length];
+  const done=store.get("coffee_challenge_done",{})[week];
+  $("challenge").innerHTML=`<p>今週挑戰：<b>${ch}</b></p>
+    <label style="color:var(--text)"><input type="checkbox" id="chDone" ${done?"checked":""} style="width:auto"> 已完成</label>`;
+  $("chDone").onchange=e=>{const d=store.get("coffee_challenge_done",{});d[week]=e.target.checked;store.set("coffee_challenge_done",d);};
+  if(!tastings.length){$("stats").innerHTML=`<p class="muted">未有記錄，未有統計。</p>`;return;}
+  const countBy=k=>{const m={};tastings.forEach(t=>{if(t[k])m[t[k]]=(m[t[k]]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+  const bars=(title,entries)=>`<h3>${title}</h3>`+entries.map(e=>`<div class="small">${esc(e[0])}（${e[1]} 杯）</div><div class="bar"><i style="width:${e[1]/tastings.length*100}%"></i></div>`).join("");
+  const tagCount={};tastings.forEach(t=>(t.tags||[]).forEach(x=>tagCount[x]=(tagCount[x]||0)+1));
+  $("stats").innerHTML=`<div class="stat"><div><b>${tastings.length}</b>總杯數</div><div><b>${(tastings.reduce((a,t)=>a+t.rating,0)/tastings.length).toFixed(1)}</b>平均星級</div></div>`
+    +bars("產地分佈",countBy("origin"))+bars("沖法分佈",countBy("method"))
+    +bars("風味標籤",Object.entries(tagCount).sort((a,b)=>b[1]-a[1]).slice(0,6));
+}
+
+/* ---------- init ---------- */
+$("ratio").value=curMethod.ratio;
+renderMethods();renderOrigins();carryLast();renderJournal();renderBeans();renderExplore();
+
+/* ---------- PWA ---------- */
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").style.display="block";});
+$("installBtn").onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("installBtn").style.display="none";};
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+if(isIOS&&!standalone)$("iosHint").style.display="block";
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
+</script>
+</body>
+</html>
