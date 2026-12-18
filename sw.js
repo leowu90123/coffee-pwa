@@ -1,5 +1,5 @@
 // Coffee 咖啡手帳 service worker: cache app shell for offline use.
-const CACHE = "coffee-pwa-v4";
+const CACHE = "coffee-pwa-v5";
 const ASSETS = [
   "./",
   "./index.html",

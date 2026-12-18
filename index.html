@@ -56,35 +56,39 @@ section.page{display:none}
 section.page.active{display:block;animation:pageIn .4s var(--ease)}
 @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
-/* ===== hero covers ===== */
+/* ===== hero covers =====
+   Art sits in its own reserved row at the top; all text flows below it,
+   so illustration and type can never overlap at any width. */
 .hero{position:relative;overflow:hidden;border:2px solid var(--ink);border-radius:6px;
-  box-shadow:7px 7px 0 var(--ink);margin:2px 0 22px;padding:26px 20px 22px;min-height:300px;
-  display:flex;flex-direction:column;justify-content:flex-end}
-.hero .kicker{font-size:11px;font-weight:800;letter-spacing:.42em;text-transform:uppercase;
-  display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.hero .kicker::after{content:"";flex:1;height:2px;background:currentColor;opacity:.55}
-.hero h2{font-family:var(--serif);font-weight:900;font-size:clamp(52px,15vw,86px);
-  line-height:1.02;margin:0;letter-spacing:.01em}
-.hero h2 .en{display:block;font-style:italic;font-size:.42em;letter-spacing:.06em;margin-top:6px}
-.hero p{margin:14px 0 0;font-size:15px;line-height:1.65;max-width:30em;font-weight:500}
-.hero .issue{position:absolute;top:16px;right:18px;font-family:var(--serif);font-style:italic;
+  box-shadow:7px 7px 0 var(--ink);margin:2px 0 22px;padding:18px 20px 22px;
+  display:flex;flex-direction:column}
+.hero svg.art{position:static;pointer-events:none;align-self:flex-end;flex:none;
+  width:min(44vw,168px);height:auto;margin:2px 0 10px}
+.hero .kicker{position:relative;z-index:2;font-size:11px;font-weight:800;letter-spacing:.3em;
+  text-transform:uppercase;margin-bottom:10px;max-width:100%;overflow-wrap:anywhere}
+.hero h2{position:relative;z-index:2;font-family:var(--serif);font-weight:900;
+  font-size:clamp(46px,13.5vw,80px);line-height:1.04;margin:0;letter-spacing:.01em;max-width:100%}
+.hero h2 .en{display:block;font-style:italic;font-size:.4em;letter-spacing:.05em;margin-top:7px;
+  line-height:1.18;overflow-wrap:anywhere}
+.hero p{position:relative;z-index:2;margin:14px 0 0;font-size:15px;line-height:1.65;
+  max-width:32em;font-weight:500}
+.hero .issue{position:absolute;top:16px;left:18px;z-index:3;font-family:var(--serif);font-style:italic;
   font-size:15px;font-weight:700;border:1.5px solid currentColor;border-radius:999px;padding:3px 12px}
-.hero svg.art{position:absolute;pointer-events:none}
 .hero-brew{background:linear-gradient(155deg,#f9e8c9,#f3d9ae 55%,#eebd82);color:var(--ink)}
 .hero-brew .kicker{color:var(--terra)} .hero-brew h2 .en{color:var(--terra)}
-.hero-brew svg.art{right:-14px;top:8px;width:215px;opacity:.95}
+.hero-brew svg.art{width:min(46vw,172px)}
 .hero-beans{background:linear-gradient(160deg,#2b1a10,#1d110a 60%,#120a06);color:#f6eddc}
 .hero-beans .kicker{color:var(--gold)} .hero-beans h2 .en{color:var(--gold)}
-.hero-beans svg.art{right:-30px;top:-6px;width:260px;opacity:.9}
+.hero-beans svg.art{width:min(48vw,180px)}
 .hero-journal{background:linear-gradient(155deg,#fdf6e7,#f6e7cb);color:var(--ink)}
 .hero-journal .kicker{color:var(--plum)} .hero-journal h2 .en{color:var(--plum)}
-.hero-journal svg.art{right:-8px;top:14px;width:190px}
+.hero-journal svg.art{width:min(42vw,158px)}
 .hero-stock{background:linear-gradient(155deg,#e8dfc8,#d9c9a3 60%,#c9b183);color:var(--ink)}
 .hero-stock .kicker{color:#7a4a16} .hero-stock h2 .en{color:#7a4a16}
-.hero-stock svg.art{right:-6px;top:20px;width:200px}
+.hero-stock svg.art{width:min(44vw,164px)}
 .hero-explore{background:linear-gradient(155deg,#39412c,#232b1a 65%,#171e10);color:#f2ecd9}
 .hero-explore .kicker{color:var(--gold)} .hero-explore h2 .en{color:var(--gold)}
-.hero-explore svg.art{right:-24px;top:-10px;width:240px;opacity:.95}
+.hero-explore svg.art{width:min(46vw,172px)}
 
 /* ===== cards as magazine spreads ===== */
 .card{position:relative;background:var(--paper2);border:2px solid var(--ink);border-radius:6px;
@@ -212,11 +216,23 @@ ol.steps li.now{background:var(--ink);color:var(--paper);border-color:var(--ink)
 ol.steps li.now b{color:var(--gold)}
 ol.steps li.now::before{background:var(--terra);color:#fff7ea}
 
-/* ===== notice ===== */
-.notice{display:flex;gap:10px;align-items:flex-start;background:#fdf3d8;
-  border:2px solid var(--ink);border-radius:6px;padding:12px 14px;font-size:13px;
-  line-height:1.55;margin:0 0 16px;color:var(--ink2);box-shadow:4px 4px 0 rgba(38,22,13,.85)}
-.notice svg{flex:none;width:18px;height:18px;margin-top:1px}
+/* ===== notice (compact bar) ===== */
+.noticebar{background:#fdf3d8;border:2px solid var(--ink);border-radius:6px;
+  margin:0 0 16px;color:var(--ink2);box-shadow:4px 4px 0 rgba(38,22,13,.85);overflow:hidden}
+.noticebar .bar-row{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 14px}
+.noticebar .bar-row svg{flex:none;width:16px;height:16px}
+#noticeToggle{flex:1;min-width:0;text-align:left;background:none;border:none;box-shadow:none;
+  padding:7px 6px;font-size:13px;font-weight:800;color:var(--ink2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#noticeToggle:active{transform:none;box-shadow:none}
+#noticeToggle .chev{display:inline-block;margin-left:6px;color:var(--terra);
+  transition:transform .2s var(--ease)}
+#noticeToggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+#noticeClose{flex:none;background:none;border:none;box-shadow:none;padding:6px 10px;
+  font-size:17px;line-height:1;color:var(--muted)}
+#noticeClose:active{transform:none;box-shadow:none}
+#noticeBody{padding:2px 14px 12px;font-size:13px;line-height:1.6}
+#noticeBody p{margin:6px 0}
 
 /* ===== bottom tab bar ===== */
 nav#tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;
@@ -244,8 +260,17 @@ nav#tabs button.on{color:var(--ink);font-weight:900;background:linear-gradient(1
   <button id="installBtn" class="primary">安裝 App</button>
 </header>
 <main>
-<div class="notice" id="iosHint" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="#c2542b" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.8h3"/></svg><span>iPhone／iPad 安裝：撳 Safari 底部「分享」→「加入主畫面」，之後就可以好似 App 咁開，仲可以離線用。</span></div>
-<div class="notice"><svg viewBox="0 0 24 24" fill="none" stroke="#c2542b" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.2" r="1.4" fill="#c2542b" stroke="none"/></svg><span>口味手帳同豆倉記錄只存喺呢部裝置嘅瀏覽器（localStorage），唔會上傳，亦唔會跨裝置同步。清除瀏覽器資料前請留意。</span></div>
+<div class="noticebar" id="noticeBar">
+  <div class="bar-row">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#c2542b" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.2" r="1.4" fill="#c2542b" stroke="none"/></svg>
+    <button id="noticeToggle" aria-expanded="false" aria-controls="noticeBody">安裝與記錄說明<span class="chev" aria-hidden="true">▾</span></button>
+    <button id="noticeClose" aria-label="關閉提示">×</button>
+  </div>
+  <div id="noticeBody" hidden>
+    <p id="iosHint" style="display:none">iPhone／iPad 安裝：撳 Safari 底部「分享」→「加入主畫面」，之後就可以好似 App 咁開，仲可以離線用。</p>
+    <p>口味手帳同豆倉記錄只存喺呢部裝置嘅瀏覽器（localStorage），唔會上傳，亦唔會跨裝置同步。清除瀏覽器資料前請留意。</p>
+  </div>
+</div>
 
 <!-- 沖煮 -->
 <section class="page active" id="page-brew">
@@ -686,6 +711,21 @@ renderMethods();renderOrigins();carryLast();renderJournal();renderBeans();render
 let deferredPrompt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").style.display="block";});
 $("installBtn").onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("installBtn").style.display="none";};
+/* compact notice bar: expand/collapse + remembered dismissal */
+(function(){
+  const bar=$("noticeBar");
+  if(store.get("coffee_notice_dismissed",false)){bar.style.display="none";return;}
+  const body=$("noticeBody"),toggle=$("noticeToggle");
+  toggle.onclick=()=>{
+    const open=body.hidden;
+    body.hidden=!open;
+    toggle.setAttribute("aria-expanded",String(open));
+  };
+  $("noticeClose").onclick=()=>{
+    bar.style.display="none";
+    store.set("coffee_notice_dismissed",true);
+  };
+})();
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 if(isIOS&&!standalone)$("iosHint").style.display="block";
