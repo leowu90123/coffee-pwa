@@ -130,6 +130,45 @@ button.primary,button.on{background:var(--terra);color:#fff7ea}
 #methodName{font-size:34px;margin-top:20px}
 #methodDesc{font-size:15.5px;color:var(--ink2)}
 
+/* brew method illustrations (inline SVG, magazine palette) */
+.m-art{--a-ink:#26160d;--a-paper:#fffaf0;--a-glass:#f7e8cb;--a-terra:#c2542b;
+  --a-caramel:#d99a4e;--a-gold:#e9bc72;--a-sage:#6f7d5a;--a-coffee:#4a2a16;--a-cream:#fff3da}
+#methodChips button.on .m-art{--a-ink:#f6eddc;--a-paper:#402a18;--a-glass:#33200f;
+  --a-coffee:#e9bc72;--a-cream:#f6eddc}
+.m-art svg{width:100%;height:100%;display:block;fill:none}
+.m-art .ln{stroke:var(--a-ink);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+.m-art .th{stroke-width:3}
+.m-art .st{stroke:var(--a-terra);stroke-width:3.5;stroke-linecap:round;fill:none}
+.m-art .stream{stroke:var(--a-caramel);stroke-width:3.5;stroke-linecap:round;fill:none}
+.m-art .f-paper{fill:var(--a-paper)} .m-art .f-glass{fill:var(--a-glass)}
+.m-art .f-terra{fill:var(--a-terra)} .m-art .f-caramel{fill:var(--a-caramel)}
+.m-art .f-gold{fill:var(--a-gold)} .m-art .f-sage{fill:var(--a-sage)}
+.m-art .f-coffee{fill:var(--a-coffee)} .m-art .f-ink{fill:var(--a-ink)}
+.m-art .f-cream{fill:var(--a-cream)}
+#methodChips button{display:flex;align-items:center;gap:9px;position:relative;
+  min-height:98px;padding:26px 11px 12px}
+#methodChips button::before{position:absolute;top:11px;left:14px;margin:0}
+#methodChips .m-txt{flex:1;min-width:0;line-height:1.25;overflow-wrap:anywhere}
+#methodChips .m-art{flex:none;width:60px;height:60px}
+.method-detail{display:flex;align-items:center;gap:16px;margin-top:22px;
+  border-top:2px solid var(--line-soft);padding-top:18px}
+.method-detail .m-art{flex:none;width:118px;height:118px;
+  background:linear-gradient(160deg,#f9e8c9,#f0d5a4);border:2px solid var(--ink);
+  border-radius:8px;padding:8px;box-shadow:4px 4px 0 rgba(38,22,13,.85)}
+.method-detail .m-copy{flex:1;min-width:0}
+.method-detail #methodName{margin:0}
+.method-detail #methodDesc{margin:8px 0 0}
+@media(max-width:430px){
+  #methodChips button{min-height:92px;padding:25px 9px 11px;gap:7px}
+  #methodChips .m-art{width:54px;height:54px}
+  .method-detail{gap:13px}
+  .method-detail .m-art{width:96px;height:96px;padding:6px}
+  .method-detail #methodName{font-size:29px}
+}
+/* origin card bean watermark */
+#originGrid .origin-bean{position:absolute;right:-12px;bottom:-16px;width:78px;height:78px;
+  opacity:.12;pointer-events:none;transform:rotate(18deg)}
+
 /* ===== forms (overflow fix retained) ===== */
 label{display:block;font-size:12px;color:var(--muted);margin:14px 0 5px;font-weight:800;letter-spacing:.14em}
 input,select,textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box;
@@ -269,7 +308,7 @@ header{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,e
 button,.btn{min-height:44px}
 .chips{gap:10px;margin:14px 0}
 #methodChips{gap:12px}
-#methodChips button{min-height:82px;padding:16px 15px 14px}
+#methodChips button{min-height:98px;padding:26px 11px 12px}
 #originGrid .item{padding:24px 17px 17px}
 .item{border-radius:9px}
 input,select,textarea{min-height:48px;border-radius:8px}
@@ -285,7 +324,7 @@ nav#tabs button{min-height:56px;border-radius:16px}
   .hero::after{left:18px;right:18px}
   .card{padding:21px 16px;box-shadow:5px 5px 0 rgba(38,22,13,.88)}
   .card h2{font-size:28px}
-  #methodChips button{font-size:18px;min-height:78px}
+  #methodChips button{font-size:18px;min-height:92px}
 }
 @media(hover:hover){
   button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
@@ -342,8 +381,11 @@ nav#tabs button{min-height:56px;border-radius:16px}
   <div class="card">
     <h2>沖煮教學</h2>
     <div class="chips" id="methodChips"></div>
-    <h3 id="methodName"></h3>
-    <p class="muted" id="methodDesc"></p>
+    <div class="method-detail">
+      <div class="m-art" id="methodArt" aria-hidden="true"></div>
+      <div class="m-copy"><h3 id="methodName"></h3>
+      <p class="muted" id="methodDesc"></p></div>
+    </div>
     <div class="row">
       <div><label>粉量（克）</label><input type="number" id="dose" value="15" min="1" max="200"></div>
       <div><label>粉水比 1 : <span id="ratioVal"></span></label><input type="range" id="ratio" min="8" max="20" step="0.5"></div>
@@ -576,11 +618,80 @@ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
   window.scrollTo(0,0);
 });
 
+
+/* ---------- brew method illustrations ---------- */
+const METHOD_ART={
+v60:`<svg viewBox="0 0 120 120" aria-hidden="true">
+<path class="ln f-ink" d="M12 30q14-8 30-3l-3 24q-13 5-25 0z"/>
+<path class="ln f-terra" d="M27 27l3-7h8l-2 8z"/>
+<path class="ln" d="M40 46q20 2 30-16"/>
+<path class="stream" stroke-dasharray="0.1 7" d="M72 32q6 8 5 16"/>
+<path class="ln f-paper" d="M52 50h52l-15 25H67z"/>
+<path class="ln th" d="M64 54l8 16M78 54v16M92 54l-8 16"/>
+<path class="ln f-caramel" d="M66 75h24l-3 8H69z"/>
+<path class="ln f-glass" d="M58 87h40l4 20a7 7 0 0 1-7 8H61a7 7 0 0 1-7-8z"/>
+<path class="f-coffee" d="M57 99h42l3 8a7 7 0 0 1-7 8H61a7 7 0 0 1-7-8z"/>
+<path class="ln" d="M100 92h5a9 9 0 0 1 0 18h-4"/></svg>`,
+french:`<svg viewBox="0 0 120 120" aria-hidden="true">
+<circle class="ln f-terra" cx="58" cy="12" r="7"/>
+<path class="ln" d="M58 19v46"/>
+<path class="ln f-ink" d="M34 32h48v7H34z"/>
+<path class="ln f-glass" d="M38 39h40v62a9 9 0 0 1-9 9H47a9 9 0 0 1-9-9z"/>
+<path class="f-coffee" d="M40 76h36v25a7 7 0 0 1-7 7H47a7 7 0 0 1-7-7z"/>
+<path class="ln th" d="M41 65h34M46 65v6M58 65v6M70 65v6"/>
+<path class="ln" d="M78 48h9a15 15 0 0 1 0 30h-9"/>
+<path class="ln" d="M38 44l-9-4 3 10"/>
+<path class="ln" d="M34 112h48"/></svg>`,
+aeropress:`<svg viewBox="0 0 120 120" aria-hidden="true">
+<path class="ln f-terra" d="M42 12h36v8H42z"/>
+<path class="ln f-paper" d="M46 20h28v18H46z"/>
+<path class="ln f-glass" d="M40 38h40v36H40z"/>
+<path class="f-coffee" d="M42 56h36v16H42z"/>
+<path class="ln th" d="M70 44h6M70 52h6M70 60h6"/>
+<path class="ln f-ink" d="M38 74h44l-5 10H43z"/>
+<path class="stream" stroke-dasharray="0.1 6" d="M60 86v5"/>
+<path class="ln f-paper" d="M36 93h44v9a13 13 0 0 1-13 13H49a13 13 0 0 1-13-13z"/>
+<path class="ln" d="M80 96h5a8 8 0 0 1 0 16h-6"/>
+<path class="f-caramel" d="M38 95h40v4H38z"/></svg>`,
+moka:`<svg viewBox="0 0 120 120" aria-hidden="true">
+<circle class="ln f-terra" cx="56" cy="11" r="6"/>
+<path class="ln f-paper" d="M36 24l8-7h24l8 7z"/>
+<path class="ln f-glass" d="M36 24h40l5 26H31z"/>
+<path class="ln f-paper" d="M31 34L15 28l4 16 13 4z"/>
+<path class="ln" d="M78 28q22 4 18 24-3 14-17 16"/>
+<path class="ln f-terra" d="M29 50h54v9H29z"/>
+<path class="ln f-caramel" d="M34 59h44l7 42a8 8 0 0 1-8 9H35a8 8 0 0 1-8-9z"/>
+<circle class="ln th f-paper" cx="72" cy="76" r="4"/>
+<path class="ln th" d="M42 68v30M70 68v30"/></svg>`,
+cold:`<svg viewBox="0 0 120 120" aria-hidden="true">
+<path class="st" d="M74 6L62 40"/>
+<path class="ln f-terra" d="M46 16h28v10H46z"/>
+<path class="ln f-glass" d="M44 26h32l5 14v58a12 12 0 0 1-12 12H51a12 12 0 0 1-12-12V40z"/>
+<path class="f-coffee" d="M41 56h38v42a10 10 0 0 1-10 10H51a10 10 0 0 1-10-10z"/>
+<rect class="ln th f-cream" x="47" y="60" width="16" height="16" rx="3" transform="rotate(-12 55 68)"/>
+<rect class="ln th f-cream" x="60" y="80" width="15" height="15" rx="3" transform="rotate(14 67 87)"/>
+<rect class="ln th f-cream" x="46" y="88" width="13" height="13" rx="3" transform="rotate(8 52 94)"/>
+<path class="ln th" d="M41 44h38"/></svg>`,
+espresso:`<svg viewBox="0 0 120 120" aria-hidden="true">
+<path class="ln f-ink" d="M26 12h58v16H26z"/>
+<path class="ln f-caramel" d="M38 28h34l-5 13H43z"/>
+<path class="ln" style="stroke-width:9" d="M66 34l34 14"/>
+<circle class="f-terra" cx="103" cy="49" r="6"/>
+<path class="ln th" d="M48 41l-3 8M62 41l3 8"/>
+<path class="stream" d="M46 51v24M64 51v24"/>
+<path class="ln f-paper" d="M32 77h46v8a16 16 0 0 1-16 16H48a16 16 0 0 1-16-16z"/>
+<path class="ln" d="M78 80h5a9 9 0 0 1 0 18h-7"/>
+<ellipse class="f-gold" cx="55" cy="79" rx="20" ry="4"/>
+<path class="ln" d="M28 110h54"/>
+<path class="st" d="M40 68c0-4-3-5-3-9M70 68c0-4-3-5-3-9"/></svg>`
+};
+
 /* ---------- brew ---------- */
 let curMethod=METHODS[0],timerSec=0,timerInt=null;
 function renderMethods(){
-  $("methodChips").innerHTML=METHODS.map(m=>`<button data-m="${m.id}" class="${m===curMethod?"on":""}">${m.name}</button>`).join("");
+  $("methodChips").innerHTML=METHODS.map(m=>`<button data-m="${m.id}" class="${m===curMethod?"on":""}" aria-label="${m.name}"><span class="m-txt">${m.name}</span><span class="m-art" aria-hidden="true">${METHOD_ART[m.id]||""}</span></button>`).join("");
   document.querySelectorAll("#methodChips button").forEach(b=>b.onclick=()=>{curMethod=METHODS.find(m=>m.id===b.dataset.m);$("ratio").value=curMethod.ratio;resetTimer();renderMethods();});
+  $("methodArt").innerHTML=METHOD_ART[curMethod.id]||"";
   $("methodName").textContent=curMethod.name;
   $("methodDesc").textContent=curMethod.desc;
   $("tempOut").textContent=curMethod.temp;
@@ -637,7 +748,8 @@ function renderOrigins(){
   $("originFilters").innerHTML=FAMILIES.map(f=>`<button data-f="${f}" class="${f===curFamily?"on":""}">${f}</button>`).join("");
   document.querySelectorAll("#originFilters button").forEach(b=>b.onclick=()=>{curFamily=b.dataset.f;renderOrigins();});
   const list=ORIGINS.filter(o=>curFamily==="全部"||o.family===curFamily);
-  $("originGrid").innerHTML=list.map(o=>`<div class="item" style="margin:0"><div class="head"><b>${o.name}</b><span class="small">${o.alt}</span></div>
+  const beanSvg=`<svg class="origin-bean" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="50" rx="30" ry="42" fill="#c2542b"/><path d="M38 16c18 20 6 44 24 68" fill="none" stroke="#fffaf0" stroke-width="6" stroke-linecap="round"/></svg>`;
+  $("originGrid").innerHTML=list.map(o=>`<div class="item" style="margin:0">${beanSvg}<div class="head"><b>${o.name}</b><span class="small">${o.alt}</span></div>
     <p class="muted">${o.area} · ${o.note}</p>
     <p>${o.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</p>
     ${bar("酸質",o.acid)}${bar("甜感",o.sweet)}${bar("醇厚度",o.body)}</div>`).join("");
