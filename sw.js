@@ -2,14 +2,14 @@
 // HTML/manifest are network-first so a new deploy shows up promptly in the
 // installed (home-screen) app; icons are cache-first; everything falls back
 // to cache when offline.
-const CACHE = "coffee-pwa-v6";
+const CACHE = "coffee-pwa-v7";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icon-192-v2.png",
-  "./icon-512-v2.png",
-  "./apple-touch-icon-v2.png"
+  "./icon-192-v3.png",
+  "./icon-512-v3.png",
+  "./apple-touch-icon-v3.png"
 ];
 
 self.addEventListener("install", (event) => {
