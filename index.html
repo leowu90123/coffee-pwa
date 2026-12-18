@@ -192,12 +192,46 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:27px;heigh
   background:var(--terra);border:2.5px solid var(--ink);box-shadow:2.5px 2.5px 0 var(--ink)}
 input[type=range]::-moz-range-track{height:5px;border-radius:99px;background:var(--ink)}
 input[type=range]::-moz-range-thumb{width:23px;height:23px;border-radius:50%;background:var(--terra);border:2.5px solid var(--ink)}
+/* checkboxes & radios: excluded from text-input sizing, magazine-style custom */
+input[type=checkbox],input[type=radio]{-webkit-appearance:none;appearance:none;
+  width:25px;height:25px;min-width:25px;min-height:0;flex:none;margin:0;padding:0;
+  display:inline-grid;place-content:center;vertical-align:middle;cursor:pointer;
+  background:#fffdf7;border:2.5px solid var(--ink);border-radius:7px;
+  box-shadow:2px 2px 0 rgba(38,22,13,.85);
+  transition:background .15s,box-shadow .15s,transform .1s var(--ease);
+  -webkit-tap-highlight-color:transparent}
+input[type=radio]{border-radius:50%}
+input[type=checkbox]::before{content:"";width:14px;height:14px;transform:scale(0);
+  transition:transform .15s var(--ease);background:#fff7ea;
+  clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%)}
+input[type=radio]::before{content:"";width:11px;height:11px;border-radius:50%;
+  transform:scale(0);transition:transform .15s var(--ease);background:var(--terra)}
+input[type=checkbox]:checked{background:var(--terra)}
+input[type=checkbox]:checked::before,input[type=radio]:checked::before{transform:scale(1)}
+input[type=checkbox]:active,input[type=radio]:active{transform:translate(1px,1px);
+  box-shadow:1px 1px 0 rgba(38,22,13,.85)}
+input[type=checkbox]:focus,input[type=radio]:focus{border-color:var(--ink);
+  box-shadow:2px 2px 0 rgba(38,22,13,.85)}
+input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{
+  outline:3px solid var(--caramel);outline-offset:2px}
+/* standalone checkbox row (e.g. weekly challenge 已完成） */
+label.checkline{display:flex;align-items:center;gap:11px;min-height:44px;
+  margin:10px 0 0;padding:6px 2px;width:fit-content;max-width:100%;
+  font-size:15.5px;font-weight:800;letter-spacing:.02em;color:var(--ink);
+  cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* flavour-tag pill chips */
 .checks{display:flex;flex-wrap:wrap;gap:8px}
-.checks label{margin:0;display:flex;align-items:center;gap:6px;background:#fffdf7;
-  border:2px solid var(--ink);border-radius:999px;padding:7px 13px;color:var(--ink);
-  font-size:13px;letter-spacing:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.checks input{width:16px;height:16px;accent-color:var(--terra);padding:0}
+.checks label{margin:0;display:flex;align-items:center;gap:8px;background:#fffdf7;
+  border:2px solid var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;
+  color:var(--ink);font-size:13.5px;letter-spacing:0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+.checks input[type=checkbox]{width:19px;height:19px;min-width:19px;border-radius:5px;
+  border-width:2px;box-shadow:none}
+.checks input[type=checkbox]::before{width:11px;height:11px}
 .checks label:has(input:checked){background:var(--terra);color:#fff7ea;font-weight:800}
+.checks label:has(input:checked) input[type=checkbox]{background:#fff7ea}
+.checks label:has(input:checked) input[type=checkbox]::before{background:var(--terra)}
+.checks label:has(input:focus-visible){outline:3px solid var(--caramel);outline-offset:2px}
 
 /* ===== data display ===== */
 .bar{height:9px;background:rgba(38,22,13,.12);border:1.5px solid var(--ink);border-radius:99px;overflow:hidden;margin:3px 0 10px}
@@ -863,7 +897,7 @@ function renderExplore(){
   const ch=CHALLENGES[week%CHALLENGES.length];
   const done=store.get("coffee_challenge_done",{})[week];
   $("challenge").innerHTML=`<p>今週挑戰：<b>${ch}</b></p>
-    <label style="color:var(--text)"><input type="checkbox" id="chDone" ${done?"checked":""} style="width:auto"> 已完成</label>`;
+    <label class="checkline"><input type="checkbox" id="chDone" ${done?"checked":""}> 已完成</label>`;
   $("chDone").onchange=e=>{const d=store.get("coffee_challenge_done",{});d[week]=e.target.checked;store.set("coffee_challenge_done",d);};
   if(!tastings.length){$("stats").innerHTML=`<p class="muted">未有記錄，未有統計。</p>`;return;}
   const countBy=k=>{const m={};tastings.forEach(t=>{if(t[k])m[t[k]]=(m[t[k]]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);};

@@ -2,7 +2,7 @@
 // HTML/manifest are network-first so a new deploy shows up promptly in the
 // installed (home-screen) app; icons are cache-first; everything falls back
 // to cache when offline.
-const CACHE = "coffee-pwa-v9";
+const CACHE = "coffee-pwa-v10";
 const ASSETS = [
   "./",
   "./index.html",
