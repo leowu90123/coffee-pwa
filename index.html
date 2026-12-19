@@ -32,7 +32,7 @@ body{background:
   radial-gradient(90% 40% at 100% 0%,rgba(217,154,78,.28),transparent 55%),
   radial-gradient(70% 35% at 0% 22%,rgba(194,84,43,.14),transparent 55%),
   var(--paper);
-  padding-bottom:calc(82px + env(safe-area-inset-bottom));min-height:100dvh}
+  padding-bottom:86px;min-height:100dvh}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
   background-image:radial-gradient(rgba(38,22,13,.07) 1px,transparent 1.3px);background-size:20px 20px}
 header,main,nav#tabs{position:relative;z-index:1}
@@ -311,7 +311,7 @@ ol.steps li.now::before{background:var(--terra);color:#fff7ea}
 #noticeBody p{margin:6px 0}
 
 /* ===== bottom tab bar ===== */
-nav#tabs{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;
+nav#tabs{position:fixed;left:10px;right:10px;bottom:max(10px,calc(env(safe-area-inset-bottom)*.35));z-index:30;
   display:flex;gap:2px;padding:5px;background:var(--ink);
   -webkit-backdrop-filter:none;backdrop-filter:none;filter:none;
   border:2px solid var(--ink);border-radius:18px;box-shadow:0 14px 34px rgba(38,22,13,.45)}
@@ -372,7 +372,7 @@ nav#tabs button{min-height:46px;border-radius:13px}
 }
 /* update toast */
 #updateToast{position:fixed;left:50%;transform:translate(-50%,16px);z-index:60;
-  bottom:calc(80px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 28px);
+  bottom:82px;width:max-content;max-width:calc(100vw - 28px);
   background:var(--ink);color:var(--paper);border:2px solid var(--ink);border-radius:999px;
   padding:12px 20px;font-size:14.5px;font-weight:800;box-shadow:0 12px 30px rgba(38,22,13,.4);
   opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease)}
